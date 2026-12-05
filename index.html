@@ -1,0 +1,349 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090b10">
+<meta name="description" content="PROSPERO Intelligence Engine">
+<title>PROSPERO Intelligence Engine</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root {
+  color-scheme: dark;
+  --bg:#090b10; --panel:#111620; --panel2:#171f2c;
+  --border:#273142; --text:#edf2fa; --muted:#8996aa;
+  --blue:#91adff; --green:#7bd8a6;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+.shell { max-width:1100px; margin:auto; padding:24px; }
+header {
+  display:flex; justify-content:space-between; align-items:center;
+  gap:16px; padding:12px 0 24px; border-bottom:1px solid var(--border);
+}
+.brand { display:flex; align-items:center; gap:12px; }
+.logo {
+  width:43px; height:43px; display:grid; place-items:center;
+  border:1px solid #536a99; border-radius:12px;
+  background:#182338; color:var(--blue); font-size:22px; font-weight:800;
+}
+h1 { margin:0; font-size:16px; letter-spacing:2px; }
+.subtitle { color:var(--muted); font-size:10px; letter-spacing:1.5px; margin-top:5px; }
+.status { color:var(--green); font-size:11px; white-space:nowrap; }
+nav { display:flex; gap:8px; overflow-x:auto; padding:20px 0; }
+button {
+  color:var(--muted); background:var(--panel);
+  border:1px solid var(--border); border-radius:9px;
+  padding:10px 14px; cursor:pointer;
+}
+button:hover { border-color:#657da9; color:var(--text); }
+nav button.active { background:#202d43; color:white; border-color:#536a99; }
+.primary { background:#30466e; color:white; border-color:#536a99; }
+.page { display:none; }
+.page.active { display:block; }
+.hero {
+  padding:28px; border:1px solid var(--border); border-radius:15px;
+  background:linear-gradient(120deg,#192438,#10151e 75%);
+  margin-bottom:16px;
+}
+.eyebrow { color:var(--blue); font-size:10px; letter-spacing:2px; }
+h2 { font-size:24px; margin:10px 0; }
+p { color:var(--muted); line-height:1.6; }
+.grid { display:grid; grid-template-columns:repeat(3,1fr); gap:13px; }
+.panel,.item {
+  background:var(--panel); border:1px solid var(--border);
+  border-radius:12px; padding:17px; margin-bottom:12px;
+}
+.panel h3 { margin:0 0 10px; font-size:13px; }
+.metric { font-size:28px; font-weight:700; margin:8px 0; }
+.small { color:var(--muted); font-size:12px; }
+.section-head {
+  display:flex; justify-content:space-between; align-items:center;
+  gap:12px; margin:8px 0 17px;
+}
+.section-head h2 { font-size:21px; }
+.item-title { font-weight:650; margin-bottom:7px; }
+.tag {
+  display:inline-block; color:var(--blue); border:1px solid #405477;
+  border-radius:20px; padding:4px 8px; font-size:10px;
+}
+form { display:grid; gap:10px; margin-bottom:18px; }
+input,textarea,select {
+  width:100%; padding:12px; border:1px solid var(--border);
+  border-radius:9px; background:#0c1119; color:var(--text);
+}
+textarea { min-height:110px; resize:vertical; }
+.actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.empty { padding:24px; text-align:center; color:var(--muted); }
+footer {
+  border-top:1px solid var(--border); margin-top:30px;
+  padding:18px 0; color:var(--muted); font-size:11px;
+}
+@media(max-width:700px) {
+  .shell { padding:16px; }
+  .grid { grid-template-columns:1fr; }
+  .hero { padding:21px; }
+  h2 { font-size:21px; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+  <div class="brand">
+    <div class="logo">P</div>
+    <div>
+      <h1>PROSPERO</h1>
+      <div class="subtitle">INTELLIGENCE ENGINE</div>
+    </div>
+  </div>
+  <div class="status">● SYSTEM ONLINE</div>
+</header>
+
+<nav>
+  <button class="active" data-page="overview">Overview</button>
+  <button data-page="projects">Projects</button>
+  <button data-page="notes">Research notes</button>
+  <button data-page="files">File catalogue</button>
+</nav>
+
+<main>
+<section class="page active" id="overview">
+  <div class="hero">
+    <div class="eyebrow">PERSONAL RESEARCH ENVIRONMENT</div>
+    <h2>Welcome to PROSPERO.</h2>
+    <p>A central workspace for security research, project tracking and technical documentation.</p>
+    <span class="tag">VERSION 0.1 · LOCAL WORKSPACE</span>
+  </div>
+  <div class="grid">
+    <div class="panel">
+      <h3>ACTIVE PROJECTS</h3>
+      <div class="metric" id="projectCount">0</div>
+      <div class="small">Projects in your workspace</div>
+    </div>
+    <div class="panel">
+      <h3>RESEARCH NOTES</h3>
+      <div class="metric" id="noteCount">0</div>
+      <div class="small">Saved research entries</div>
+    </div>
+    <div class="panel">
+      <h3>CATALOGUED FILES</h3>
+      <div class="metric" id="fileCount">0</div>
+      <div class="small">File records</div>
+    </div>
+  </div>
+  <div class="panel" style="margin-top:14px">
+    <h3>RESEARCH PRINCIPLES</h3>
+    <p>Work only on systems you own or are explicitly authorised to test. Record observations accurately. Preserve evidence and report security issues responsibly.</p>
+  </div>
+</section>
+
+<section class="page" id="projects">
+  <div class="section-head">
+    <h2>Projects</h2>
+    <span class="tag">WORKSPACE</span>
+  </div>
+  <form id="projectForm" class="panel">
+    <input id="projectName" placeholder="Project name" required>
+    <textarea id="projectDescription" placeholder="Project description"></textarea>
+    <button class="primary" type="submit">＋ Add project</button>
+  </form>
+  <div id="projectList"></div>
+</section>
+
+<section class="page" id="notes">
+  <div class="section-head">
+    <h2>Research notes</h2>
+    <span class="tag">FIELD JOURNAL</span>
+  </div>
+  <form id="noteForm" class="panel">
+    <input id="noteTitle" placeholder="Note title" required>
+    <select id="noteCategory">
+      <option>Observation</option>
+      <option>Experiment</option>
+      <option>Documentation</option>
+      <option>Analysis</option>
+    </select>
+    <textarea id="noteContent" placeholder="Write your research notes..." required></textarea>
+    <button class="primary" type="submit">＋ Save note</button>
+  </form>
+  <div id="noteList"></div>
+</section>
+
+<section class="page" id="files">
+  <div class="section-head">
+    <h2>File catalogue</h2>
+    <span class="tag">METADATA ONLY</span>
+  </div>
+  <form id="fileForm" class="panel">
+    <input id="fileName" placeholder="File name" required>
+    <input id="fileDescription" placeholder="Description or purpose">
+    <button class="primary" type="submit">＋ Catalogue file</button>
+  </form>
+  <p class="small">This catalogue stores file names and descriptions only. It does not upload or inspect file contents.</p>
+  <div id="fileList"></div>
+</section>
+</main>
+
+<div class="actions">
+  <button id="exportButton">Export workspace backup</button>
+  <button id="clearButton">Clear workspace</button>
+</div>
+
+<footer>
+  PROSPERO INTELLIGENCE ENGINE · PRIVATE LOCAL WORKSPACE<br>
+  Research responsibly. Document carefully.
+</footer>
+</div>
+
+<script>
+const storageKey = "prospero-workspace-v1";
+let data = { projects: [], notes: [], files: [] };
+
+try {
+  const saved = JSON.parse(localStorage.getItem(storageKey));
+  if (saved) data = {
+    projects: saved.projects || [],
+    notes: saved.notes || [],
+    files: saved.files || []
+  };
+} catch (error) {
+  console.warn("Could not load saved workspace.");
+}
+
+function save() {
+  localStorage.setItem(storageKey, JSON.stringify(data));
+  render();
+}
+
+function safe(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;",
+    '"':"&quot;", "'":"&#039;"
+  })[char]);
+}
+
+function showPage(page) {
+  document.querySelectorAll(".page").forEach(section => {
+    section.classList.toggle("active", section.id === page);
+  });
+  document.querySelectorAll("nav button").forEach(button => {
+    button.classList.toggle("active", button.dataset.page === page);
+  });
+}
+
+document.querySelectorAll("nav button").forEach(button => {
+  button.addEventListener("click", () => showPage(button.dataset.page));
+});
+
+document.getElementById("projectForm").addEventListener("submit", event => {
+  event.preventDefault();
+  data.projects.push({
+    name: document.getElementById("projectName").value.trim(),
+    description: document.getElementById("projectDescription").value.trim(),
+    date: new Date().toLocaleDateString()
+  });
+  event.target.reset();
+  save();
+});
+
+document.getElementById("noteForm").addEventListener("submit", event => {
+  event.preventDefault();
+  data.notes.push({
+    title: document.getElementById("noteTitle").value.trim(),
+    category: document.getElementById("noteCategory").value,
+    content: document.getElementById("noteContent").value.trim(),
+    date: new Date().toLocaleString()
+  });
+  event.target.reset();
+  save();
+});
+
+document.getElementById("fileForm").addEventListener("submit", event => {
+  event.preventDefault();
+  data.files.push({
+    name: document.getElementById("fileName").value.trim(),
+    description: document.getElementById("fileDescription").value.trim()
+  });
+  event.target.reset();
+  save();
+});
+
+function renderList(items, target, type) {
+  const element = document.getElementById(target);
+  if (!items.length) {
+    element.innerHTML = '<div class="empty">Nothing here yet.</div>';
+    return;
+  }
+  element.innerHTML = items.map((item, index) => {
+    let detail = "";
+    if (type === "projects") detail = item.description;
+    if (type === "notes") detail = item.content;
+    if (type === "files") detail = item.description;
+    return `<article class="item">
+      <div class="item-title">${safe(item.name || item.title)}</div>
+      ${item.category ? `<span class="tag">${safe(item.category)}</span>` : ""}
+      <p>${safe(detail || "No description provided.")}</p>
+      <div class="small">${safe(item.date || "")}</div>
+      <div class="actions">
+        <button class="deleteButton" data-type="${type}" data-index="${index}">Delete</button>
+      </div>
+    </article>`;
+  }).join("");
+}
+
+function render() {
+  document.getElementById("projectCount").textContent = data.projects.length;
+  document.getElementById("noteCount").textContent = data.notes.length;
+  document.getElementById("fileCount").textContent = data.files.length;
+  renderList(data.projects, "projectList", "projects");
+  renderList(data.notes, "noteList", "notes");
+  renderList(data.files, "fileList", "files");
+}
+
+document.addEventListener("click", event => {
+  const button = event.target.closest(".deleteButton");
+  if (!button) return;
+  const type = button.dataset.type;
+  const index = Number(button.dataset.index);
+  if (confirm("Delete this entry?")) {
+    data[type].splice(index, 1);
+    save();
+  }
+});
+
+document.getElementById("exportButton").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(data, null, 2)], {
+    type:"application/json"
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "prospero-workspace-backup.json";
+  link.click();
+  URL.revokeObjectURL(url);
+});
+
+document.getElementById("clearButton").addEventListener("click", () => {
+  if (confirm("This will permanently clear this browser's PROSPERO workspace. Continue?")) {
+    data = { projects: [], notes: [], files: [] };
+    save();
+  }
+});
+
+render();
+
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(error => {
+      console.log("Offline support not active yet.", error);
+    });
+  });
+}
+</script>
+</body>
+</html>
