@@ -74,6 +74,22 @@ p { color:var(--muted); line-height:1.6; }
 .architecture-card .tag { margin-bottom:7px; }
 @media(max-width:700px) { .architecture-grid { grid-template-columns:1fr; } }
 
+.cpu-grid { display:grid; grid-template-columns:1.1fr .9fr; gap:13px; }
+.cpu-registers { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+.cpu-register { background:#0c1119; border:1px solid var(--border); border-radius:9px; padding:12px; }
+.cpu-register strong { display:block; color:var(--blue); font-size:11px; }
+.cpu-register span { display:block; font-size:22px; font-weight:700; margin-top:5px; font-variant-numeric:tabular-nums; }
+.cpu-memory { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; }
+.cpu-cell { background:#0c1119; border:1px solid var(--border); border-radius:8px; padding:9px; text-align:center; }
+.cpu-cell strong { display:block; color:var(--muted); font-size:10px; }
+.cpu-cell span { display:block; font-size:16px; margin-top:4px; }
+.cpu-console { background:#080c12; border:1px solid var(--border); border-radius:9px; padding:12px; font-family:ui-monospace,monospace; font-size:12px; line-height:1.7; min-height:90px; white-space:pre-wrap; overflow-wrap:anywhere; color:#b9c9e8; }
+#cpuProgram { min-height:190px; font-family:ui-monospace,monospace; line-height:1.5; }
+.cpu-stat { display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid var(--border); font-size:12px; }
+.cpu-stat strong { color:var(--blue); }
+@media(max-width:700px) { .cpu-grid { grid-template-columns:1fr; } .cpu-registers { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+
 .tag {
   display:inline-block; color:var(--blue); border:1px solid #405477;
   border-radius:20px; padding:4px 8px; font-size:10px;
@@ -117,6 +133,7 @@ footer {
   <button data-page="notes">Research notes</button>
   <button data-page="research">Research sources</button>
   <button data-page="architecture">Architecture lab</button>
+  <button data-page="cpu">CPU simulator</button>
   <button data-page="files">File catalogue</button>
 </nav>
 
@@ -239,6 +256,57 @@ footer {
     <h3>Evidence rules</h3>
     <p><strong>Measured:</strong> directly reproduced and recorded. <strong>Reported:</strong> stated by a source but not independently reproduced. <strong>Inferred:</strong> a reasoned interpretation. <strong>Unknown:</strong> insufficient evidence.</p>
     <p class="small">Do not promote a claim to verified merely because it appears in a repository or online post. Link every technical claim to its source and record what would confirm or refute it.</p>
+  </div>
+</section>
+
+
+<section class="page" id="cpu">
+  <div class="section-head"><h2>CPU execution simulator</h2><span class="tag">PROSPERO 0.4</span></div>
+  <div class="hero">
+    <div class="eyebrow">EDUCATIONAL CPU MODEL</div>
+    <h2>Load. Execute. Observe.</h2>
+    <p>A small 4-register teaching CPU. Edit the assembly program, execute one instruction at a time, and watch the processor state change. This is a conceptual model, not PS5 hardware emulation.</p>
+  </div>
+  <div class="cpu-grid">
+    <div class="panel">
+      <h3>PROGRAM EDITOR</h3>
+      <p class="small">One instruction per line. Use commas between operands. Lines beginning with ; are comments.</p>
+      <textarea id="cpuProgram" spellcheck="false">; Add two values and store the result
+LOAD R0, 7
+LOAD R1, 5
+ADD R0, R1
+STORE R0, 0
+HALT</textarea>
+      <div class="actions">
+        <button class="primary" id="cpuLoad">Load program</button>
+        <button id="cpuStep">Step</button>
+        <button id="cpuRun">Run</button>
+        <button id="cpuReset">Reset</button>
+      </div>
+      <p class="small">Instructions: LOAD Rn, value · LOADM Rn, address · STORE Rn, address · ADD Rn, Rm · SUB Rn, Rm · HALT</p>
+    </div>
+    <div class="panel">
+      <h3>PROCESSOR STATUS</h3>
+      <div class="cpu-stat"><span>Program counter (PC)</span><strong id="cpuPC">0</strong></div>
+      <div class="cpu-stat"><span>Instructions executed</span><strong id="cpuCount">0</strong></div>
+      <div class="cpu-stat"><span>Processor state</span><strong id="cpuState">Ready</strong></div>
+      <div class="cpu-stat"><span>Last operation</span><strong id="cpuLast">—</strong></div>
+      <h3 style="margin-top:18px">EXECUTION LOG</h3>
+      <div class="cpu-console" id="cpuLog" aria-live="polite">Load a program to begin.</div>
+    </div>
+  </div>
+  <div class="panel">
+    <h3>CPU REGISTERS</h3>
+    <div class="cpu-registers">
+      <div class="cpu-register"><strong>R0</strong><span id="cpuR0">0</span></div>
+      <div class="cpu-register"><strong>R1</strong><span id="cpuR1">0</span></div>
+      <div class="cpu-register"><strong>R2</strong><span id="cpuR2">0</span></div>
+      <div class="cpu-register"><strong>R3</strong><span id="cpuR3">0</span></div>
+    </div>
+  </div>
+  <div class="panel">
+    <h3>DATA MEMORY · 8 CELLS</h3>
+    <div class="cpu-memory" id="cpuMemory"></div>
   </div>
 </section>
 
@@ -448,6 +516,99 @@ document.getElementById("clearButton").addEventListener("click", () => {
     save();
   }
 });
+
+
+const cpu = { registers:[0,0,0,0], memory:[0,0,0,0,0,0,0,0], program:[], pc:0, count:0, halted:false, loaded:false, log:[] };
+function cpuWriteLog(message) {
+  cpu.log.unshift(message);
+  cpu.log = cpu.log.slice(0,8);
+  document.getElementById("cpuLog").textContent = cpu.log.join("\\n");
+}
+function cpuRender() {
+  for (let i=0;i<4;i++) document.getElementById("cpuR"+i).textContent = cpu.registers[i];
+  document.getElementById("cpuPC").textContent = cpu.pc;
+  document.getElementById("cpuCount").textContent = cpu.count;
+  document.getElementById("cpuState").textContent = !cpu.loaded ? "Not loaded" : cpu.halted ? "Halted" : cpu.pc >= cpu.program.length ? "Complete" : "Ready";
+  const mem = document.getElementById("cpuMemory");
+  mem.innerHTML = cpu.memory.map((value,index) => '<div class="cpu-cell"><strong>ADDR '+index+'</strong><span>'+value+'</span></div>').join("");
+}
+function cpuResetState(keepProgram) {
+  cpu.registers=[0,0,0,0]; cpu.memory=[0,0,0,0,0,0,0,0];
+  cpu.pc=0; cpu.count=0; cpu.halted=false; cpu.loaded=!!keepProgram; cpu.log=[];
+  document.getElementById("cpuLast").textContent="—";
+  document.getElementById("cpuLog").textContent=keepProgram ? "Program reset. Ready to execute." : "Load a program to begin.";
+  cpuRender();
+}
+function cpuLoadProgram() {
+  const lines=document.getElementById("cpuProgram").value.split(/\\r?\\n/);
+  const parsed=[];
+  for (let i=0;i<lines.length;i++) {
+    const raw=lines[i].split(";")[0].trim();
+    if (!raw) continue;
+    const parts=raw.replace(/,/g," ").trim().split(/\\s+/);
+    parsed.push({op:parts[0].toUpperCase(),args:parts.slice(1),source:raw,line:i+1});
+  }
+  if (!parsed.length) { alert("Enter at least one instruction."); return; }
+  cpu.program=parsed;
+  cpuResetState(true);
+  cpuWriteLog("Loaded "+parsed.length+" instructions.");
+}
+function cpuRegister(token) {
+  const match=/^R([0-3])$/i.exec(token || "");
+  if (!match) throw new Error("Expected register R0, R1, R2 or R3.");
+  return Number(match[1]);
+}
+function cpuAddress(token) {
+  const value=Number(token);
+  if (!Number.isInteger(value) || value<0 || value>=8) throw new Error("Memory address must be an integer from 0 to 7.");
+  return value;
+}
+function cpuStep() {
+  if (!cpu.loaded) { cpuWriteLog("Load a program first."); return; }
+  if (cpu.halted || cpu.pc>=cpu.program.length) { cpu.halted=true; cpuRender(); cpuWriteLog("Program has finished."); return; }
+  const instruction=cpu.program[cpu.pc];
+  const args=instruction.args;
+  try {
+    let message="";
+    if (instruction.op==="LOAD" && args.length===2) {
+      const r=cpuRegister(args[0]), value=Number(args[1]);
+      if (!Number.isInteger(value) || !Number.isFinite(value)) throw new Error("LOAD value must be a whole number.");
+      cpu.registers[r]=value; message="R"+r+" ← "+value;
+    } else if (instruction.op==="LOADM" && args.length===2) {
+      const r=cpuRegister(args[0]), address=cpuAddress(args[1]);
+      cpu.registers[r]=cpu.memory[address]; message="R"+r+" ← MEM["+address+"]";
+    } else if (instruction.op==="STORE" && args.length===2) {
+      const r=cpuRegister(args[0]), address=cpuAddress(args[1]);
+      cpu.memory[address]=cpu.registers[r]; message="MEM["+address+"] ← R"+r;
+    } else if ((instruction.op==="ADD" || instruction.op==="SUB") && args.length===2) {
+      const a=cpuRegister(args[0]), b=cpuRegister(args[1]);
+      cpu.registers[a]=instruction.op==="ADD" ? cpu.registers[a]+cpu.registers[b] : cpu.registers[a]-cpu.registers[b];
+      message="R"+a+" = "+(instruction.op==="ADD" ? "R"+a+" + R"+b : "R"+a+" - R"+b);
+    } else if (instruction.op==="HALT" && args.length===0) {
+      cpu.halted=true; message="HALT — processor stopped";
+    } else {
+      throw new Error("Unknown instruction or incorrect operands: "+instruction.source);
+    }
+    cpu.pc++; cpu.count++;
+    document.getElementById("cpuLast").textContent=instruction.op;
+    cpuWriteLog("PC "+instruction.line+": "+message);
+    cpuRender();
+  } catch(error) {
+    cpu.halted=true;
+    document.getElementById("cpuState").textContent="Error";
+    cpuWriteLog("ERROR at line "+instruction.line+": "+error.message);
+  }
+}
+document.getElementById("cpuLoad").addEventListener("click",cpuLoadProgram);
+document.getElementById("cpuStep").addEventListener("click",cpuStep);
+document.getElementById("cpuRun").addEventListener("click",() => {
+  if (!cpu.loaded) { cpuLoadProgram(); if (!cpu.loaded) return; }
+  let steps=0;
+  while (!cpu.halted && cpu.pc<cpu.program.length && steps<100) { cpuStep(); steps++; }
+  if (steps===100 && !cpu.halted) cpuWriteLog("Run paused after 100 instructions.");
+});
+document.getElementById("cpuReset").addEventListener("click",() => cpuResetState(cpu.loaded));
+cpuRender();
 
 render();
 
