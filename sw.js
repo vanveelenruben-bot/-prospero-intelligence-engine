@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "prospero-v1";
+const CACHE_NAME = "prospero-v2";
 
 const APP_FILES = [
   "./",
