@@ -135,6 +135,7 @@ footer {
   <button data-page="architecture">Architecture lab</button>
   <button data-page="cpu">CPU simulator</button>
   <button data-page="files">File catalogue</button>
+  <button data-page="about">About</button>
 </nav>
 
 <main>
@@ -307,6 +308,37 @@ HALT</textarea>
   <div class="panel">
     <h3>DATA MEMORY · 8 CELLS</h3>
     <div class="cpu-memory" id="cpuMemory"></div>
+  </div>
+</section>
+
+<section class="page" id="about">
+  <div class="section-head"><h2>About PROSPERO</h2><span class="tag">PROJECT PROFILE</span></div>
+  <div class="hero">
+    <div class="eyebrow">BUILT FOR DISCOVERY</div>
+    <h2>Understand systems. Build models. Record evidence.</h2>
+    <p>PROSPERO is a personal technical research environment created to organise investigations, learn computer architecture and develop small experimental models. Its first major research focus is the architecture of the PlayStation 5.</p>
+  </div>
+  <div class="grid">
+    <article class="panel"><h3>OUR MISSION</h3><p>Turn curiosity into structured research: ask precise questions, study reliable sources, test safe ideas and document what the evidence actually shows.</p></article>
+    <article class="panel"><h3>WHAT IT DOES</h3><p>Organises projects, research notes, source references and file records. Includes an architecture study guide and a small educational CPU execution simulator.</p></article>
+    <article class="panel"><h3>HOW IT WORKS</h3><p>PROSPERO currently runs as a browser-based progressive web app. Workspace entries are stored locally in this browser and can be exported as a JSON backup.</p></article>
+  </div>
+  <div class="panel">
+    <h3>PROJECT ROADMAP</h3>
+    <p><strong>01 · Research foundation</strong> — document system components and build a carefully sourced architecture map.</p>
+    <p><strong>02 · Conceptual models</strong> — create small simulations for CPU execution, memory mapping, privilege boundaries and device I/O.</p>
+    <p><strong>03 · Test environment</strong> — when suitable computer hardware is available, explore established virtualisation tools such as QEMU for general-purpose operating-system and architecture experiments.</p>
+    <p><strong>04 · Research platform</strong> — improve evidence tracking, reproducibility, backups and technical documentation.</p>
+  </div>
+  <div class="panel">
+    <h3>IMPORTANT SCOPE AND LIMITATIONS</h3>
+    <p>PROSPERO is a research workspace, not a functioning PlayStation 5 emulator. The CPU simulator models a tiny invented instruction set for learning; it does not reproduce the PS5 processor, hypervisor, firmware or security mechanisms, and it cannot run console games or official firmware.</p>
+    <p>Any future emulation work must be based on documented interfaces and lawful, authorised research. Never test systems without permission or treat unverified online claims as established facts.</p>
+  </div>
+  <div class="panel">
+    <h3>RESEARCH STANDARD</h3>
+    <p><strong>Measured</strong> means directly tested and recorded. <strong>Reported</strong> means a source claims it. <strong>Inferred</strong> means a reasoned interpretation. <strong>Unknown</strong> means the evidence is not sufficient yet.</p>
+    <p class="small">Version 0.5 · A work in progress. Built to learn, investigate and document responsibly.</p>
   </div>
 </section>
 
@@ -540,12 +572,12 @@ function cpuResetState(keepProgram) {
   cpuRender();
 }
 function cpuLoadProgram() {
-  const lines=document.getElementById("cpuProgram").value.split(/\\r?\\n/);
+  const lines=document.getElementById("cpuProgram").value.replace(/\r\n?/g,"\n").split("\n");
   const parsed=[];
   for (let i=0;i<lines.length;i++) {
     const raw=lines[i].split(";")[0].trim();
     if (!raw) continue;
-    const parts=raw.replace(/,/g," ").trim().split(/\\s+/);
+    const parts=raw.replace(/,/g," ").trim().split(/\s+/);
     parsed.push({op:parts[0].toUpperCase(),args:parts.slice(1),source:raw,line:i+1});
   }
   if (!parsed.length) { alert("Enter at least one instruction."); return; }
