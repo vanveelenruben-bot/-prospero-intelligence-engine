@@ -522,7 +522,7 @@ const cpu = { registers:[0,0,0,0], memory:[0,0,0,0,0,0,0,0], program:[], pc:0, c
 function cpuWriteLog(message) {
   cpu.log.unshift(message);
   cpu.log = cpu.log.slice(0,8);
-  document.getElementById("cpuLog").textContent = cpu.log.join("\\n");
+  document.getElementById("cpuLog").textContent = cpu.log.join("\n");
 }
 function cpuRender() {
   for (let i=0;i<4;i++) document.getElementById("cpuR"+i).textContent = cpu.registers[i];
