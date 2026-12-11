@@ -67,6 +67,13 @@ p { color:var(--muted); line-height:1.6; }
 }
 .section-head h2 { font-size:21px; }
 .item-title { font-weight:650; margin-bottom:7px; }
+.architecture-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
+.architecture-card { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:17px; }
+.architecture-card h3 { margin:0 0 9px; font-size:15px; }
+.architecture-card p { margin:8px 0; font-size:13px; }
+.architecture-card .tag { margin-bottom:7px; }
+@media(max-width:700px) { .architecture-grid { grid-template-columns:1fr; } }
+
 .tag {
   display:inline-block; color:var(--blue); border:1px solid #405477;
   border-radius:20px; padding:4px 8px; font-size:10px;
@@ -109,6 +116,7 @@ footer {
   <button data-page="projects">Projects</button>
   <button data-page="notes">Research notes</button>
   <button data-page="research">Research sources</button>
+  <button data-page="architecture">Architecture lab</button>
   <button data-page="files">File catalogue</button>
 </nav>
 
@@ -206,6 +214,34 @@ footer {
   <p class="small">This catalogue stores file names and descriptions only. It does not upload or inspect file contents.</p>
   <div id="fileList"></div>
 </section>
+
+<section class="page" id="architecture">
+  <div class="section-head">
+    <h2>PS5 architecture lab</h2>
+    <span class="tag">MILESTONE 1 · SYSTEM MAP</span>
+  </div>
+  <div class="hero">
+    <div class="eyebrow">RESEARCH FOUNDATION</div>
+    <h2>Understand the system before modelling it.</h2>
+    <p>This lab divides the console into researchable subsystems. Each card is a study area, not a claim that its internal implementation is fully known. Record sources, distinguish measured facts from reports and inference, and keep unknowns visible.</p>
+  </div>
+  <div class="architecture-grid">
+    <article class="architecture-card"><span class="tag">01 · PLATFORM</span><h3>System overview</h3><p>Map the console's major components, their responsibilities and how information moves between them.</p><p><strong>Questions:</strong> What are the major subsystems? Which interfaces connect them? What is publicly documented?</p><div class="small">Status: Not researched</div></article>
+    <article class="architecture-card"><span class="tag">02 · PROCESSOR</span><h3>CPU and execution</h3><p>Study instruction execution, cores, threads, scheduling and the boundary between user-mode and privileged execution.</p><p><strong>Questions:</strong> What can public sources establish about the CPU? How do processes and threads execute?</p><div class="small">Status: Not researched</div></article>
+    <article class="architecture-card"><span class="tag">03 · MEMORY</span><h3>Memory architecture</h3><p>Explore virtual addresses, physical memory, page tables, allocation, mapping and memory protection.</p><p><strong>Questions:</strong> How does virtual memory work? What separates address spaces? Which details are confirmed?</p><div class="small">Status: Not researched</div></article>
+    <article class="architecture-card"><span class="tag">04 · GRAPHICS</span><h3>GPU and graphics pipeline</h3><p>Study command submission, rendering stages, shaders, graphics memory and CPU/GPU coordination.</p><p><strong>Questions:</strong> How does work reach the GPU? What does a graphics command pipeline look like?</p><div class="small">Status: Not researched</div></article>
+    <article class="architecture-card"><span class="tag">05 · SECURITY</span><h3>Security and hypervisor concepts</h3><p>Learn privilege levels, isolation, secure boot concepts, trust boundaries and virtualisation using documented, general architecture.</p><p><strong>Questions:</strong> What does a hypervisor isolate? Which components belong to which trust boundary?</p><div class="small">Status: Not researched</div></article>
+    <article class="architecture-card"><span class="tag">06 · I/O</span><h3>Storage and device I/O</h3><p>Map storage controllers, device interfaces, DMA concepts, interrupts and data paths at a high level.</p><p><strong>Questions:</strong> How do devices communicate with software? Where are buffering and access controls relevant?</p><div class="small">Status: Not researched</div></article>
+    <article class="architecture-card"><span class="tag">07 · SOFTWARE</span><h3>Firmware and operating environment</h3><p>Study boot stages, firmware components, system services, updates and the relationship between software layers.</p><p><strong>Questions:</strong> What is publicly known about the boot chain? Which components can be studied without bypassing protections?</p><div class="small">Status: Not researched</div></article>
+    <article class="architecture-card"><span class="tag">08 · EMULATION</span><h3>Virtual model and test bench</h3><p>Build small, independent simulations of concepts such as address translation, privilege checks, device registers and CPU state.</p><p><strong>Questions:</strong> What can we model accurately in a browser? What requires QEMU and a PC later?</p><div class="small">Status: Planned</div></article>
+  </div>
+  <div class="panel" style="margin-top:14px">
+    <h3>Evidence rules</h3>
+    <p><strong>Measured:</strong> directly reproduced and recorded. <strong>Reported:</strong> stated by a source but not independently reproduced. <strong>Inferred:</strong> a reasoned interpretation. <strong>Unknown:</strong> insufficient evidence.</p>
+    <p class="small">Do not promote a claim to verified merely because it appears in a repository or online post. Link every technical claim to its source and record what would confirm or refute it.</p>
+  </div>
+</section>
+
 </main>
 
 <div class="actions">
