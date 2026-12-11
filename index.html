@@ -108,6 +108,7 @@ footer {
   <button class="active" data-page="overview">Overview</button>
   <button data-page="projects">Projects</button>
   <button data-page="notes">Research notes</button>
+  <button data-page="research">Research sources</button>
   <button data-page="files">File catalogue</button>
 </nav>
 
@@ -136,6 +137,7 @@ footer {
       <div class="small">File records</div>
     </div>
   </div>
+  <div class="panel"><h3>RESEARCH SOURCES</h3><div class="metric" id="sourceCount">0</div><div class="small">Registered references</div></div>
   <div class="panel" style="margin-top:14px">
     <h3>RESEARCH PRINCIPLES</h3>
     <p>Work only on systems you own or are explicitly authorised to test. Record observations accurately. Preserve evidence and report security issues responsibly.</p>
@@ -174,6 +176,23 @@ footer {
   <div id="noteList"></div>
 </section>
 
+<section class="page" id="research">
+  <div class="section-head"><h2>Research sources</h2><span class="tag">SOURCE REGISTER</span></div>
+  <form id="sourceForm" class="panel">
+    <input id="sourceTitle" placeholder="Source title" required>
+    <input id="sourceUrl" type="url" placeholder="https://github.com/owner/repository" required>
+    <input id="sourcePlatform" placeholder="Platform or subject" value="PlayStation 5">
+    <input id="sourceFirmware" placeholder="Firmware / version range (optional)">
+    <select id="sourceStatus">
+      <option>Unverified</option><option>Verified</option><option>Disputed</option><option>Disproven</option>
+    </select>
+    <textarea id="sourceNotes" placeholder="Claims, evidence and what still needs checking"></textarea>
+    <button class="primary" type="submit">＋ Register research source</button>
+  </form>
+  <p class="small">Registration does not mean a source has been independently verified.</p>
+  <div id="sourceList"></div>
+</section>
+
 <section class="page" id="files">
   <div class="section-head">
     <h2>File catalogue</h2>
@@ -202,17 +221,30 @@ footer {
 
 <script>
 const storageKey = "prospero-workspace-v1";
-let data = { projects: [], notes: [], files: [] };
+let data = { projects: [], notes: [], files: [], researchSources: [] };
 
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey));
   if (saved) data = {
     projects: saved.projects || [],
     notes: saved.notes || [],
-    files: saved.files || []
+    files: saved.files || [],
+    researchSources: saved.researchSources || []
   };
 } catch (error) {
   console.warn("Could not load saved workspace.");
+}
+
+if (!data.researchSources.length) {
+  data.researchSources.push({
+    title: "PS5 Firmware 14.00–14.23 Research",
+    url: "https://github.com/ZigZagBoi1/V14.00-v14.23-Research",
+    platform: "PlayStation 5",
+    firmware: "14.00–14.23",
+    status: "Unverified",
+    notes: "External research reference. Review authorship, commit history, code and technical claims before relying on findings.",
+    date: new Date().toLocaleDateString()
+  });
 }
 
 function save() {
@@ -263,6 +295,29 @@ document.getElementById("noteForm").addEventListener("submit", event => {
   save();
 });
 
+document.getElementById("sourceForm").addEventListener("submit", event => {
+  event.preventDefault();
+  let parsed;
+  try { parsed = new URL(document.getElementById("sourceUrl").value.trim()); }
+  catch (_) { alert("Enter a valid source URL."); return; }
+  if (!["https:", "http:"].includes(parsed.protocol)) {
+    alert("Only HTTP and HTTPS links are supported.");
+    return;
+  }
+  data.researchSources.push({
+    title: document.getElementById("sourceTitle").value.trim(),
+    url: parsed.href,
+    platform: document.getElementById("sourcePlatform").value.trim(),
+    firmware: document.getElementById("sourceFirmware").value.trim(),
+    status: document.getElementById("sourceStatus").value,
+    notes: document.getElementById("sourceNotes").value.trim(),
+    date: new Date().toLocaleDateString()
+  });
+  event.target.reset();
+  document.getElementById("sourcePlatform").value = "PlayStation 5";
+  save();
+});
+
 document.getElementById("fileForm").addEventListener("submit", event => {
   event.preventDefault();
   data.files.push({
@@ -296,13 +351,36 @@ function renderList(items, target, type) {
   }).join("");
 }
 
+function renderResearchSources() {
+  const element = document.getElementById("sourceList");
+  if (!data.researchSources.length) {
+    element.innerHTML = '<div class="empty">No research sources registered yet.</div>';
+    return;
+  }
+  element.innerHTML = data.researchSources.map((source, index) => {
+    const link = safe(source.url || "");
+    return '<article class="item">' +
+      '<div class="item-title">' + safe(source.title) + '</div>' +
+      '<span class="tag">' + safe(source.status || "Unverified") + '</span>' +
+      '<p>' + safe(source.platform || "Unspecified platform") +
+      (source.firmware ? " · " + safe(source.firmware) : "") + '</p>' +
+      '<p>' + safe(source.notes || "No assessment notes yet.") + '</p>' +
+      '<a href="' + link + '" target="_blank" rel="noopener noreferrer">' + link + '</a>' +
+      '<div class="small">Registered: ' + safe(source.date || "Date not recorded") + '</div>' +
+      '<div class="actions"><button class="deleteButton" data-type="researchSources" data-index="' + index + '">Delete</button></div>' +
+      '</article>';
+  }).join("");
+}
+
 function render() {
   document.getElementById("projectCount").textContent = data.projects.length;
   document.getElementById("noteCount").textContent = data.notes.length;
   document.getElementById("fileCount").textContent = data.files.length;
+  document.getElementById("sourceCount").textContent = data.researchSources.length;
   renderList(data.projects, "projectList", "projects");
   renderList(data.notes, "noteList", "notes");
   renderList(data.files, "fileList", "files");
+  renderResearchSources();
 }
 
 document.addEventListener("click", event => {
@@ -330,7 +408,7 @@ document.getElementById("exportButton").addEventListener("click", () => {
 
 document.getElementById("clearButton").addEventListener("click", () => {
   if (confirm("This will permanently clear this browser's PROSPERO workspace. Continue?")) {
-    data = { projects: [], notes: [], files: [] };
+    data = { projects: [], notes: [], files: [], researchSources: [] };
     save();
   }
 });
